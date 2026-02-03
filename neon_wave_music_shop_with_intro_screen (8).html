@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NeonWave Music Shop</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ipod-pink: #ff2f92;
+      --ipod-orange: #ff8c1a;
+      --ipod-yellow: #ffd400;
+      --ipod-green: #6bff2b;
+      --ipod-blue: #00b7ff;
+      --ipod-purple: #7b5cff;
+      --glass: rgba(255, 255, 255, 0.55);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Nunito', sans-serif;
+      background: linear-gradient(120deg,
+        var(--ipod-pink),
+        var(--ipod-orange),
+        var(--ipod-yellow),
+        var(--ipod-green),
+        var(--ipod-blue)
+      );
+      background-size: 400% 400%;
+      animation: bgShift 20s ease infinite;
+      color: #0b1a2a;
+      overflow-x: hidden;
+    }
+
+    @keyframes bgShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* BACKGROUND VIDEO */
+    .bg-video {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      object-fit: cover;
+      opacity: 0.18;
+      filter: contrast(1.2) saturate(1.4);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* VIDEO CARD OVERLAYS */
+    .video-card {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .video-card .play-icon {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 4rem;
+      color: white;
+      text-shadow: 0 0 20px rgba(0,0,0,0.6);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .video-card .badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: rgba(0,0,0,0.75);
+      color: white;
+      padding: 0.3rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      z-index: 3;
+    }
+
+    .video-card video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      z-index: 1;
+    }
+
+    .video-card:hover video {
+      opacity: 1;
+    }
+
+    /* INTRO SCREEN */
+    #intro-screen {
+      position: fixed;
+      inset: 0;
+      background: inherit;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      opacity: 1;
+      transition: opacity 0.8s ease;
+    }
+
+    #intro-screen.fade-out {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .intro-card {
+      background: var(--glass);
+      backdrop-filter: blur(18px);
+      padding: 2rem 2.5rem;
+      border-radius: 28px;
+      text-align: center;
+      max-width: 520px;
+      box-shadow: 0 30px 60px rgba(0,0,0,0.35);
+    }
+
+    .intro-card h1 {
+      font-size: 2.2rem;
+      margin: 0;
+    }
+
+    .intro-card p {
+      font-size: 1rem;
+      margin: 0.8rem 0 1.6rem;
+      color: #355b7a;
+    }
+
+    .intro-card button {
+      font-size: 1rem;
+      padding: 0.6rem 1.8rem;
+      border: none;
+      border-radius: 999px;
+      background: linear-gradient(to bottom, var(--ipod-blue), var(--ipod-purple));
+      color: white;
+      cursor: pointer;
+      box-shadow: 0 6px 0 #4b4bc2;
+      display: inline-block;
+    }
+
+    .intro-card button:hover {
+      transform: translateY(-2px);
+    }
+
+    /* FLOATING MUSIC NOTES */
+    .note {
+      position: fixed;
+      bottom: -100px;
+      font-size: 2.5rem;
+      animation: rise 18s linear infinite, sway 4s ease-in-out infinite;
+      pointer-events: none;
+      color: white;
+      text-shadow: 0 0 12px rgba(255,255,255,0.9);
+      mix-blend-mode: screen;
+      z-index: 1;
+    }
+
+    @keyframes rise {
+      from { transform: translateY(0); }
+      to { transform: translateY(-120vh); }
+    }
+
+    @keyframes sway {
+      0%,100% { margin-left: 0; }
+      50% { margin-left: 20px; }
+    }
+
+    header {
+      background: linear-gradient(to bottom, #ffffff, #c7f3ff);
+      padding: 1.5rem 2rem;
+      border-bottom: 3px solid #9be7ff;
+      position: relative;
+      z-index: 3;
+    }
+
+    header h1 { margin: 0; font-size: 2.2rem; }
+    header span { font-weight: 300; color: #3a7fa8; }
+
+    .player-shell {
+      max-width: 1100px;
+      margin: 2rem auto;
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      border-radius: 32px;
+      padding: 2rem;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+      position: relative;
+      z-index: 3;
+    }
+
+    .nav { display: flex; gap: 1rem; margin-bottom: 2rem; }
+
+    .nav button {
+      background: linear-gradient(to bottom, #ffffff, #bfefff);
+      border: none;
+      border-radius: 999px;
+      padding: 0.6rem 1.4rem;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #7fc7e8;
+    }
+
+    .nav button.active {
+      background: linear-gradient(to bottom, var(--ipod-blue), var(--ipod-purple));
+      color: white;
+    }
+
+    .shop-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .album, .product {
+      background: linear-gradient(to bottom right, #ffffff, #e0f7ff);
+      border-radius: 24px;
+      padding: 1rem;
+      text-align: center;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+      animation: float 4s ease-in-out infinite;
+      cursor: pointer;
+    }
+
+    @keyframes float {
+      0%,100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .album img, .product img {
+      width: 100%;
+      border-radius: 16px;
+      margin-bottom: 0.5rem;
+    }
+
+    .price {
+      margin-top: 0.3rem;
+      font-weight: 700;
+      color: var(--ipod-purple);
+      font-size: 0.95rem;
+    }
+
+    .add-to-cart {
+      margin-top: 0.6rem;
+      padding: 0.5rem 1.2rem;
+      border: none;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      background: linear-gradient(to bottom, var(--ipod-pink), var(--ipod-purple));
+      color: white;
+      box-shadow: 0 4px 0 rgba(0,0,0,0.25);
+    }
+
+    .add-to-cart:hover {
+      transform: translateY(-1px);
+    }
+
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+
+  <!-- INTRO SCREEN -->
+  <div id="intro-screen">
+    <div class="intro-card">
+      <h1>Welcome to NeonWave</h1>
+      <p>Step into a neon‑lit rewind — where iPod culture, glossy pop, and late‑night playlists collide. Discover music, videos, and gear inspired by the golden age of MP3s.</p>
+      <button onclick="enterSite()">Enter NeonWave</button>
+    </div>
+  </div>
+
+  <audio id="bg-music" loop>
+    <source src="PinkPantheress - Girl Like Me (Instrumental).mp3" type="audio/mpeg">
+  </audio>
+
+  <video class="bg-video" autoplay muted loop playsinline>
+    <source src="YTDowncom_YouTube_Apple-iPod-iTunes-Jet-Are-you-Gonna-Be-M_Media_TaVFCdwT0hk_001_360p.mp4" type="video/mp4">
+  </video>
+
+  <div class="note" style="left:5%">♪</div>
+  <div class="note" style="left:20%;font-size:3rem">♫</div>
+  <div class="note" style="left:40%">♩</div>
+  <div class="note" style="left:60%;font-size:2rem">♬</div>
+  <div class="note" style="left:80%;font-size:2.8rem">♪</div>
+
+  <header>
+    <h1>NeonWave <span>Music Shop</span></h1>
+  </header>
+
+  <div class="player-shell">
+    <div class="nav">
+      <button class="active" onclick="showSection('music', this)">All Music</button>
+      <button onclick="showSection('new', this)">New Drops</button>
+      <button onclick="showSection('players', this)">MP3 Players</button>
+      <button onclick="showSection('accessories', this)">Accessories</button>
+    </div>
+
+    <div id="music" class="shop-grid">
+      <div class="album" onclick="window.open('https://music.apple.com/us/album/brat/1739079974','_blank')"><img src="brat-album-font.png"><h3>BRAT</h3><p>Charli XCX</p><div class="price">$9.99</div><button class="add-to-cart" onclick="addToCart(event)">Add to Cart</button></div>
+      <div class="album" onclick="window.open('https://music.apple.com/us/album/fancy-that/1806614239','_blank')"><img src="PinkPantheress_-_Fancy_That.png"><h3>Fancy That</h3><p>PinkPantheress</p><div class="price">$8.99</div><button class="add-to-cart" onclick="addToCart(event)">Add to Cart</button></div>
+      <div class="album" onclick="window.open('https://music.apple.com/us/album/addison/1809015416','_blank')"><img src="addison.png"><h3>Addison</h3><p>Addison Rae</p><div class="price">$7.99</div><button class="add-to-cart" onclick="addToCart(event)">Add to Cart</button></div>
+      <div class="album" onclick="window.open('https://music.apple.com/us/album/midnight-sun/1817499239','_blank')"><img src="midnight-sun.png"><h3>Midnight Sun</h3><p>Zara Larsson</p><div class="price">$9.49</div><button class="add-to-cart" onclick="addToCart(event)">Add to Cart</button></div>
+    </div>
+
+    <div id="new" class="shop-grid hidden">
+      <div class="album video-card" onclick="window.open('https://youtu.be/TkwZ2uQu2hE?si=eK5PE_08BEE2z0D-','_blank')">
+        <span class="badge">Music Video</span>
+        <span class="play-icon">▶</span>
+        <img src="addison.png">
+        <video muted loop playsinline src="https://cdn.coverr.co/videos/coverr-dancing-neon-lights-9713/1080p.mp4"></video>
+        <h3>Fame Is A Gun</h3><p>Addison Rae</p>
+      </div>
+
+      <div class="album video-card" onclick="window.open('https://youtu.be/lIxQe1R5hs0?si=tJefi0nxNqSMwYvH','_blank')">
+        <span class="badge">Music Video</span>
+        <span class="play-icon">▶</span>
+        <img src="PinkPantheress_-_Fancy_That.png">
+        <video muted loop playsinline src="https://cdn.coverr.co/videos/coverr-colorful-lights-party-8296/1080p.mp4"></video>
+        <h3>Stateside (Remix)</h3><p>PinkPantheress ft. Zara Larsson</p>
+      </div>
+
+      <div class="album video-card" onclick="window.open('https://youtu.be/huGd4efgdPA?si=-ekob51ZgdXjHDfn','_blank')">
+        <span class="badge">Music Video</span>
+        <span class="play-icon">▶</span>
+        <img src="brat-album-font.png">
+        <video muted loop playsinline src="https://cdn.coverr.co/videos/coverr-dancing-at-a-club-7981/1080p.mp4"></video>
+        <h3>Guess</h3><p>Charli XCX ft. Billie Eilish</p>
+      </div>
+
+      <div class="album video-card" onclick="window.open('https://youtu.be/uvY8fdgezLQ?si=P85sx2lneRWuJLMf','_blank')">
+        <span class="badge">Music Video</span>
+        <span class="play-icon">▶</span>
+        <img src="midnight-sun.png">
+        <video muted loop playsinline src="https://cdn.coverr.co/videos/coverr-neon-lights-motion-8710/1080p.mp4"></video>
+        <h3>Midnight Sun</h3><p>Zara Larsson</p>
+      </div>
+    </div>
+
+    <div id="players" class="shop-grid hidden">
+      <div class="product"><img src="ipod-classic.png"><h3>iPod Classic</h3><p>160GB • Silver</p><div class="price">$249.00</div><button class="add-to-cart" onclick="addToCart(event)">Add to Cart</button></div>
+      <div class="product"><img src="ipod-nano-pink.png"><h3>iPod Nano</h3><p>Pink • 16GB</p><div class="price">$149.00</div><button class="add-to-cart" onclick="addToCart(event)">Add to Cart</button></div>
+      <div class="product"><img src="ipod-shuffle-green.png"><h3>iPod Shuffle</h3><p>Clip‑on • Green</p><div class="price">$79.00</div><button class="add-to-cart" onclick="addToCart(event)">Add to Cart</button></div>
+    </div>
+
+    <div id="accessories" class="shop-grid hidden">
+      <div class="product"><img src="ipod-earbuds.png"><h3>Classic Earbuds</h3><p>White • Wired</p><div class="price">$19.99</div><button class="add-to-cart" onclick="addToCart(event)">Add to Cart</button></div>
+      <div class="product"><img src="ipod-silicone-case-pink.png"><h3>Silicone Case</h3><p>Neon Pink</p><div class="price">$14.99</div><button class="add-to-cart" onclick="addToCart(event)">Add to Cart</button></div>
+      <div class="product"><img src="ipod-dock.png"><h3>iPod Dock</h3><p>Charging + Audio Out</p><div class="price">$29.99</div><button class="add-to-cart" onclick="addToCart(event)">Add to Cart</button></div>
+    </div>
+  </div>
+
+  <script>
+    function enterSite() {
+      const intro = document.getElementById('intro-screen');
+      const music = document.getElementById('bg-music');
+
+      intro.classList.add('fade-out');
+
+      setTimeout(() => {
+        intro.style.display = 'none';
+      }, 900);
+
+      music.volume = 0;
+      music.play();
+
+      let v = 0;
+      const fadeIn = setInterval(() => {
+        v += 0.05;
+        if (v >= 1) {
+          v = 1;
+          clearInterval(fadeIn);
+        }
+        music.volume = v;
+      }, 120);
+    }
+
+    function addToCart(e) {
+      e.stopPropagation();
+      alert('Added to cart 🛒');
+    }
+
+    function showSection(id, btn) {
+      document.querySelectorAll('.shop-grid').forEach(s => s.classList.add('hidden'));
+      document.getElementById(id).classList.remove('hidden');
+      document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+  </script>
+</body>
+</html>
